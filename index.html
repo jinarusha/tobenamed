@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#494489">
+  <meta name="description" content="Five quiet games about watching the world go by from the back seat. No ads, and it plays offline.">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Backseat">
+  <title>Backseat Arcade</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="arcade/icons/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="arcade/icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="arcade/menu.css">
+  <script src="arcade/art.js" defer></script>
+  <link rel="stylesheet" href="arcade/daydream.css">
+  <script src="arcade/routes.js" defer></script>
+  <script src="arcade/music.js" defer></script>
+  <script src="scenery-hop/core.js" defer></script>
+  <script src="scenery-hop/artist.js" defer></script>
+  <script src="backseat-beat/core.js" defer></script>
+  <script src="one-more-drop/core.js" defer></script>
+  <script src="rain-lens/rides.js" defer></script>
+  <script src="rain-lens-astra/courses.js" defer></script>
+  <script src="arcade/road.js" defer></script>
+  <script src="arcade/radio.js" defer></script>
+  <script src="scenery-hop/daydream.js" defer></script>
+  <script src="backseat-beat/daydream.js" defer></script>
+  <script src="one-more-drop/daydream.js" defer></script>
+  <script src="rain-lens/daydream.js" defer></script>
+  <script src="rain-lens-astra/daydream.js" defer></script>
+  <script src="arcade/daydream.js" defer></script>
+  <script src="arcade/album.js" defer></script>
+  <script src="arcade/menu.js" defer></script>
+  <script src="arcade/install.js" defer></script>
+</head>
+<body>
+  <main id="menu">
+    <canvas id="sky" aria-hidden="true"></canvas>
+    <nav aria-label="Arcade controls">
+      <button id="install" hidden class="tool" aria-label="Add to home screen" title="Add to home screen" aria-haspopup="dialog">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path fill-rule="evenodd" d="M4 0h8v1h1v14h-1v1H4v-1H3V1h1zm1 2v10h6V2zm2 11v1h2v-1z"/><path fill="#ffc14e" d="M7 3h2v3h2v1h-1v1H9v1H7V8H6V7H5V6h2z"/></svg>
+      </button>
+      <button id="gallery" class="tool" aria-label="Photo album" title="Photo album" aria-haspopup="dialog">
+        <svg viewBox="0 0 18 16" aria-hidden="true"><path fill="#ffc14e" d="M0 3h2v10h12v2H0z"/><path fill="#ffeabe" d="M3 0h15v12H3z"/><path fill="#514279" d="M5 2h11v7H5z"/><path fill="#ffa549" d="M6 3h2v2H6z"/><path fill="#73d3bf" d="M5 8h1V7h1V6h2v1h1V6h1V5h1V4h2v2h1v1h1v2H5z"/></svg>
+      </button>
+      <button id="sound" class="tool" aria-label="Sound" aria-pressed="true" title="Sound">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1 6h3V5h1V4h1V3h2v10H6v-1H5v-1H4v-1H1z"/><path class="on" d="M10 5h1v1h1v4h-1v1h-1zm2-3h1v1h1v2h1v6h-1v2h-1v1h-1v-2h1V4h-1z"/><path class="off" d="M10 5h1v1h1v1h1V6h1V5h1v2h-1v2h1v2h-1v-1h-1V9h-1v1h-1v1h-1V9h1V7h-1z"/></svg>
+      </button>
+      <button id="full" class="tool" aria-label="Toggle fullscreen" title="Fullscreen">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1 1h5v2H3v3H1zm9 0h5v5h-2V3h-3zM1 10h2v3h3v2H1zm12 0h2v5h-5v-2h3z"/></svg>
+      </button>
+    </nav>
+    <header>
+      <h1><span>Backseat</span> <span>Arcade</span></h1>
+      <div id="ways" role="group" aria-label="How to play">
+        <button id="gentle" aria-pressed="true" title="Unhurried play with no scores or time limits">Daydream</button>
+        <button id="classic" aria-pressed="false" title="Play for high scores and arcade stars">Classic</button>
+      </div>
+    </header>
+    <div class="shelf">
+      <section id="games" aria-label="Choose a game">
+        <button data-game="scenery-hop" class="active"><canvas aria-hidden="true"></canvas><b>Scenery Hop</b><small>Platformer · 5 routes</small></button>
+        <button data-game="backseat-beat"><canvas aria-hidden="true"></canvas><b>Backseat Beat</b><small>Rhythm · 7 routes</small></button>
+        <button data-game="one-more-drop"><canvas aria-hidden="true"></canvas><b>One More Drop</b><small>Steering · 5+ rides</small></button>
+        <button data-game="rain-lens"><canvas aria-hidden="true"></canvas><b>Rain Lens</b><small>Music · 5 routes</small></button>
+        <button data-game="rain-lens-astra"><canvas aria-hidden="true"></canvas><b>Coast Rush</b><small>Time attack · 4 routes</small></button>
+        <button id="drive" title="Ride through all five games, from morning to night"><canvas aria-hidden="true"></canvas><b>Long Drive</b><small>All five games</small></button>
+        <button id="records" hidden aria-haspopup="dialog"><canvas aria-hidden="true"></canvas><b>Records</b><small>Scores &amp; stars</small></button>
+      </section>
+    </div>
+    <canvas id="wagon" aria-hidden="true"></canvas>
+  </main>
+  <dialog aria-labelledby="records-title">
+    <h2 id="records-title">Personal records</h2>
+    <p id="star-count"></p>
+    <div id="scores"></div>
+    <form method="dialog"><button class="tool">Back to games</button></form>
+  </dialog>
+  <dialog id="install-card" aria-labelledby="install-title">
+    <h2 id="install-title">Take it on the road</h2>
+    <p>Add Backseat Arcade to your home screen. It opens full screen and keeps playing when you lose signal, so it’s ready before a long drive.</p>
+    <ol id="install-steps">
+      <li>Tap <b>Share</b> <svg viewBox="0 0 16 16" width="17" aria-label="Share icon"><path d="M8 1 4.5 4.5h2.5V10h2V4.5h2.5ZM3 7h2v7h6V7h2v9H3Z"/></svg> in the browser toolbar.</li>
+      <li>Choose <b>Add to Home Screen</b>.</li>
+    </ol>
+    <p id="offline-status" role="status"></p>
+    <form method="dialog" class="install-actions">
+      <button type="button" class="tool" id="install-now">Add to home screen</button>
+      <button class="tool">Not now</button>
+    </form>
+  </dialog>
+  <main id="window-seat" hidden aria-label="Daydream">
+    <div class="car-window">
+      <canvas id="view" tabindex="0" aria-describedby="drive-hint"></canvas>
+      <div class="window-sheen"></div>
+      <button id="last-print" hidden aria-haspopup="dialog" title="Open photo album">
+        <canvas width="180" height="106" aria-hidden="true"></canvas>
+        <span>View album</span>
+      </button>
+      <div id="drive-hint" role="status"></div>
+    </div>
+    <div class="sill"></div>
+    <div class="door-lock"></div>
+    <div class="deck">
+      <button id="drive-home" aria-label="Back to games"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg><span>Arcade</span></button>
+      <button id="camera" aria-label="Take a photo" title="Take a photo"><svg viewBox="0 0 24 24"><path d="M3 7h4l2-3h6l2 3h4a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1Z"/><circle cx="12" cy="13" r="4"/></svg></button>
+      <button id="paper-plane" title="Fly a paper plane" aria-label="Fly a paper plane"><svg viewBox="0 0 24 24"><path d="M21 3 2 10l8 3 3 8 8-18Zm0 0L10 13"/></svg></button>
+      <button id="drive-prev" aria-label="Previous view" title="Previous view"><svg viewBox="0 0 24 24"><path d="M5 6v12M19 6 9 12l10 6Z"/></svg></button>
+      <button id="station" aria-haspopup="dialog" title="Tap to choose scenery or swipe to change the view">
+        <span class="station-lines"><small id="drive-game"></small><strong id="drive-name" aria-live="polite"></strong></span>
+        <svg viewBox="0 0 24 24"><path d="m6 15 6-6 6 6"/></svg>
+      </button>
+      <button id="drive-next" aria-label="Next view" title="Next view"><svg viewBox="0 0 24 24"><path d="M19 6v12M5 6l10 6-10 6Z"/></svg></button>
+      <button id="mixer" aria-label="Music and road sounds" title="Music and road sounds"><svg viewBox="0 0 24 24"><path d="M5 4v5m0 4v7M12 4v10m0 4v2m7-16v2m0 4v10"/><circle cx="5" cy="11" r="2"/><circle cx="12" cy="16" r="2"/><circle cx="19" cy="8" r="2"/></svg></button>
+      <button id="drive-sound" aria-pressed="true" title="Sound" aria-label="Sound"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3Z"/><path class="volume" d="M16 9a5 5 0 0 1 0 6m3-9a9 9 0 0 1 0 12"/><path class="silent" d="m16 10 5 5m0-5-5 5"/></svg></button>
+      <button id="drive-pause" title="Pause" aria-label="Pause"><svg viewBox="0 0 24 24"><path stroke-width="4" d="M8 6v12m8-12v12"/></svg></button>
+    </div>
+    <dialog id="glovebox" aria-labelledby="drive-title">
+      <div class="drive-page">
+        <div class="drive-page-head"><small id="drive-kicker"></small><button id="close-drive-page" aria-label="Close">×</button></div>
+        <h2 id="drive-title"></h2>
+        <div id="drive-break">
+          <p id="rest-instruction"></p>
+          <button class="continue" id="drive-resume">Keep going</button>
+          <div class="side-actions"><button id="show-list">Scenery</button><button id="show-audio">Sound</button><button id="show-album">Album</button><button id="quit-drive">Arcade</button></div>
+        </div>
+        <div id="drive-routes">
+          <div id="playlist"></div>
+          <div class="view-settings">
+            <label class="stay"><input type="checkbox" id="stay"> Stay here</label>
+            <select id="view-interval" aria-label="Change scenery automatically">
+              <option value="15">Every 15 seconds</option>
+              <option value="30">Every 30 seconds</option>
+              <option value="60">Every minute</option>
+              <option value="120">Every 2 minutes</option>
+            </select>
+          </div>
+        </div>
+        <div id="drive-mix">
+          <p id="song"></p>
+          <label>Music<input type="range" id="song-level" min="0" max="100"></label>
+          <label>Road &amp; weather<input type="range" id="road-level" min="0" max="100"></label>
+          <label>Play sounds<input type="range" id="play-level" min="0" max="100"></label>
+          <button id="drive-mute"></button>
+        </div>
+      </div>
+    </dialog>
+  </main>
+  <dialog id="album" aria-labelledby="album-title">
+    <div class="book">
+      <div class="book-head">
+        <h2 id="album-title">Photo album</h2>
+        <span id="photo-number"></span>
+        <button id="album-close" aria-label="Close album">×</button>
+      </div>
+      <div id="album-empty">
+        <svg viewBox="0 0 120 88" width="110" aria-hidden="true">
+          <path d="M37 20l7-13h32l8 13" fill="#654239"/>
+          <rect x="9" y="16" width="102" height="65" rx="9" fill="#704941"/>
+          <rect x="9" y="12" width="102" height="64" rx="9" fill="#da8557"/>
+          <path d="M9 31h102v28H9z" fill="#ffdbaa"/>
+          <circle cx="60" cy="45" r="26" fill="#8e5240"/>
+          <circle cx="60" cy="45" r="22" fill="#fff2c5"/>
+          <circle cx="60" cy="45" r="17" fill="#334853"/>
+          <circle cx="53" cy="39" r="5" fill="#9edad2"/>
+          <rect x="87" y="18" width="16" height="8" rx="2" fill="#fff1c4"/>
+        </svg>
+        <p>Keep a little of the ride</p>
+        <div>Tap the camera in any Daydream game to save a picture with a few seconds of music.</div>
+      </div>
+      <div id="album-page">
+        <div class="print">
+          <canvas id="photo-view" aria-label="Saved moment"></canvas>
+          <div class="print-note"><strong id="photo-title"></strong><span id="photo-date"></span></div>
+          <input type="text" id="photo-note" aria-label="Photo caption" maxlength="60" placeholder="Write a little note…" autocomplete="off">
+        </div>
+        <div class="book-row">
+          <button id="photo-prev" aria-label="Previous photo">‹</button>
+          <button id="photo-listen"><span id="play-symbol">▶</span><span id="photo-song"></span></button>
+          <button id="photo-next" aria-label="Next photo">›</button>
+        </div>
+        <div class="book-foot">
+          <span id="photo-game"></span>
+          <button id="photo-remove">Remove</button>
+          <span id="photo-confirm" hidden><button id="photo-keep">Keep</button><button id="photo-delete">Remove photo</button></span>
+        </div>
+      </div>
+      <p id="album-message" role="status" hidden></p>
+    </div>
+  </dialog>
+  <noscript>Enable JavaScript to play the arcade.</noscript>
+</body>
+</html>

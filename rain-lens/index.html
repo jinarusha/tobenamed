@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#071218">
+  <meta name="description" content="Catch streetlights in a raindrop and change the music on the way home.">
+  <title>Rain Lens</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="../arcade/routes.css">
+  <script src="../arcade/routes.js" defer></script>
+  <script src="../arcade/music.js" defer></script>
+  <script src="rides.js" defer></script>
+  <script src="scene.js" defer></script>
+  <script src="sound.js" defer></script>
+  <script src="../arcade/game.js" defer></script>
+  <script src="game.js" defer></script>
+</head>
+<body>
+  <img id="atlas" src="../arcade/scenery/rain.jpg" alt="" hidden>
+  <main class="cockpit" data-state="ready" data-mode="drift">
+    <header class="top-bar">
+      <div class="wordmark"><span class="brand-drop" aria-hidden="true"></span>Rain Lens</div>
+      <div class="readouts" id="readouts" hidden>
+        <div class="readout"><span>Score</span><strong id="score">0</strong></div>
+        <div class="readout"><span>Streak</span><strong id="streak">0</strong></div>
+      </div>
+      <div class="controls">
+        <button class="control" id="mode" type="button" aria-label="Precision mode" aria-pressed="false" title="Switch to Precision mode">Drift</button>
+        <button class="control" id="sound" type="button" aria-label="Sound" aria-pressed="true">
+          <span class="sound-icon" aria-hidden="true"></span><span class="sound-text" aria-hidden="true">Sound on</span>
+        </button>
+        <button class="control control-square" id="pause" type="button" aria-label="Pause ride" title="Pause" hidden>
+          <span class="pause-icon" aria-hidden="true"></span>
+        </button>
+      </div>
+    </header>
+
+    <section class="window" id="window" tabindex="0" aria-label="Rain Lens game window" aria-describedby="instructions">
+      <canvas id="scene" aria-hidden="true"></canvas>
+      <img id="lakeside-scene" src="assets/blue-hour.jpg" alt="" hidden>
+      <img id="daybreak-scene" src="../rain-lens-astra/assets/coast.jpg" alt="" hidden>
+      <img id="underpass-scene" src="assets/underpass.jpg" alt="" hidden>
+
+      <div class="panel" id="ready">
+        <h1>Rain <em>Lens</em></h1>
+        <p id="instructions">Tap on a light or hold to catch a few. Three catches change the music.</p>
+        <div id="routes" role="group" aria-label="Routes"></div>
+        <div class="action-row">
+          <button class="action" id="start" type="button"><span class="play-icon" aria-hidden="true"></span>Begin ride</button>
+          <button class="quiet-action" id="watch" type="button" hidden>Window Seat</button>
+        </div>
+      </div>
+
+      <div class="panel" id="paused" hidden>
+        <h2>Paused</h2>
+        <div class="action-row">
+          <button class="action" id="resume" type="button"><span class="play-icon" aria-hidden="true"></span>Resume ride</button>
+          <button class="quiet-action" id="leave" type="button">Routes</button>
+        </div>
+      </div>
+
+      <div class="panel result-panel" id="finished" hidden>
+        <span class="postcard-label">Postcard saved</span>
+        <h2 id="arrival">Lakeside</h2>
+        <p class="final-score" id="score-result" hidden><strong id="final-score">0</strong> <span>points</span></p>
+        <p class="ride-stats" id="ride-stats"></p>
+        <div class="action-row">
+          <button class="action" id="next" type="button" hidden></button>
+          <button class="action" id="replay" type="button">Ride again</button>
+          <button class="quiet-action" id="choose" type="button">Routes</button>
+        </div>
+      </div>
+
+      <div id="arrangement" hidden></div>
+      <div class="judgment" id="judgment" aria-hidden="true"></div>
+    </section>
+
+    <footer class="bottom-bar">
+      <div class="ride-progress" id="progress-track" aria-hidden="true"><div id="progress"></div></div>
+      <div class="footer-row">
+        <span id="input-hint"><span class="touch-hint">Tap the glass to catch a light</span></span>
+        <span id="listening-hint" hidden>Window Seat</span>
+        <span class="timer" id="time" aria-label="Time left" hidden></span>
+      </div>
+    </footer>
+    <p class="sr-only" id="announcement" role="status"></p>
+  </main>
+  <noscript><p class="no-script">Enable JavaScript to play Rain Lens.</p></noscript>
+</body>
+</html>

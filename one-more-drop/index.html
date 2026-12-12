@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101e24">
+  <meta name="description" content="Race the rain. Steer a little droplet, collect your neighbors, and see how big you can get before the window ends.">
+  <title>One More Drop — a little rainy-day game</title>
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="../arcade/routes.css">
+  <script src="../arcade/routes.js" defer></script>
+  <script src="../arcade/music.js" defer></script>
+  <script src="core.js" defer></script>
+  <script src="sound.js" defer></script>
+  <script src="scene.js" defer></script>
+  <script src="../arcade/game.js" defer></script>
+  <script src="game.js" defer></script>
+</head>
+<body>
+  <img id="atlas" src="../arcade/scenery/rain.jpg" alt="" hidden>
+  <main class="layout">
+    <section class="game-shell" id="game" data-state="home" aria-label="One More Drop game">
+      <canvas id="scene" aria-label="Rainy window playfield. Tap or drag to steer your drop."></canvas>
+      <div class="glass-shade" aria-hidden="true"></div>
+      <div class="game-top">
+        <a class="brand" href="./" aria-label="One More Drop home"><svg viewBox="0 0 24 30" aria-hidden="true"><path d="M12 2C9 8 3 13 3 19a9 9 0 0 0 18 0C21 13 15 8 12 2Z"/><path d="M7 19a5 5 0 0 0 5 5"/></svg><span>one more drop<span class="brand-dot">.</span></span></a>
+        <div class="location"><span class="live-dot"></span><span id="location">RAINY WINDOWS</span><small id="ride-label">RIDE 01 · BLUE HOUR</small></div>
+        <div class="game-controls">
+          <button class="icon-button" id="pause" aria-label="Pause game" title="Pause" hidden><svg viewBox="0 0 24 24"><path d="M9 6v12M15 6v12"/></svg></button>
+          <button class="icon-button" id="sound" aria-label="Turn sound off" aria-pressed="true" title="Sound"><svg class="sound-on" viewBox="0 0 24 24"><path d="M4 10v4h4l5 4V6L8 10H4ZM17 8a6 6 0 0 1 0 8M19.5 5a10 10 0 0 1 0 14"/></svg><svg class="sound-off" viewBox="0 0 24 24"><path d="M4 10v4h4l5 4V6L8 10H4ZM17 9l5 6m0-6-5 6"/></svg></button>
+        </div>
+      </div>
+
+      <div id="hud" class="hud" hidden>
+        <div class="score"><span class="tiny-label">SCORE</span><strong id="score">0</strong><small id="combo">FIND YOUR FLOW</small></div>
+        <div class="size"><span id="star-label" class="tiny-label">DROP SIZE</span><div><strong id="mass">1</strong><span> / <span id="goal">24</span></span></div><div class="size-track"><i id="size-fill"></i></div></div>
+      </div>
+
+      <section class="overlay home-screen" id="home">
+        <div class="home-copy"><span class="eyebrow">PERSONAL BEST · <strong id="best">—</strong></span><h2>one more<br><em>drop.</em></h2><p id="steer">Tap or drag to steer. Avoid the red patches.</p></div>
+        <div class="home-actions"><div id="routes"></div><button class="primary" id="start"><span>Let it rain</span><span aria-hidden="true">↗</span></button></div>
+      </section>
+
+      <section class="overlay modal" id="paused" hidden>
+        <span class="eyebrow">TAKE YOUR TIME</span><h2>Rain<br><em>check.</em></h2><p>Your little drop can wait.</p><button class="primary" id="resume">Keep flowing <span aria-hidden="true">↗</span></button><div><button class="text-button" id="restart">Restart</button><button class="text-button choose-route">Choose route</button></div>
+      </section>
+
+      <section class="overlay modal result" id="result" hidden>
+        <span class="eyebrow" id="result-eyebrow">AT THE END OF THE WINDOW</span><h2 id="result-title">What a<br><em>little rush.</em></h2>
+        <div class="stars" id="stars" aria-label="0 of 3 stars">✦ ✦ ✦</div>
+        <div class="result-score"><strong id="final-score">0</strong><span>POINTS</span></div>
+        <p id="result-message">One more drop makes all the difference.</p>
+        <div class="result-stats"><div><strong id="final-size">0 / 24</strong><span>DROP SIZE</span></div><div><strong id="final-chain">0</strong><span>BEST CHAIN</span></div><div><strong id="final-best">0</strong><span>PERSONAL BEST</span></div></div>
+        <button class="primary" id="again">One more drop <span aria-hidden="true">↻</span></button><div><button class="text-button choose-route">Choose route</button><button class="text-button" id="next" hidden>Next window →</button></div>
+      </section>
+
+      <div class="toast" id="toast" aria-hidden="true"></div>
+      <div class="play-hint" id="play-hint" hidden>Slide to follow the dots</div>
+      <div class="journey" id="journey" hidden><div><span>START</span><span id="distance">0%</span><span>FINISH</span></div><div class="journey-track"><i id="journey-fill"></i></div></div>
+      <div class="window-sill" aria-hidden="true"></div>
+    </section>
+
+  </main>
+  <div class="sr-only" id="announcement" role="status" aria-live="polite"></div>
+  <noscript>Enable JavaScript to play One More Drop.</noscript>
+</body>
+</html>
