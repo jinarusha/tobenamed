@@ -3,9 +3,10 @@
 class BeatDaydream {
   static title = 'Backseat Beat';
   static instrument = 'bells';
+  static polyphonic = true;
   static colors = ['#ff947c', '#ffb94d', '#f6e881', '#92ebc0', '#91d4ff', '#dfb6ff'];
   static hint = 'Tap the bells or slide from one to the next.';
-  static tip = 'Listen for your tune to come back as a soft echo.';
+  static tip = 'Touch two bells together for a chord. Listen for your tune to echo back.';
   static get routes() {
     return [0, 3, 4, 5, 1, 6, 2].map((theme) => {
       const route = BeatCore.routes[theme];
@@ -45,8 +46,12 @@ class BeatDaydream {
   across(d) {
     return d.w >= 460 && d.w > d.h * 1.85;
   }
-  pitch(d) {
-    return this.across(d) ? (d.x / d.w - 0.125) / 0.15 : (this.bellY(0) - d.y / d.h) / 0.12;
+  pitch(d, x = d.x, y = d.y) {
+    return this.across(d) ? (x / d.w - 0.125) / 0.15 : (this.bellY(0) - y / d.h) / 0.12;
+  }
+  chord(d, x, y) {
+    const note = Road.clamp(Math.round(this.pitch(d, x, y)), 0, 5);
+    if (d.elapsed - this.rang[note] > 0.07) this.ring(d, note, x / d.w, y / d.h, true);
   }
   press(d) {
     this.sweep.length = 0;
@@ -81,7 +86,7 @@ class BeatDaydream {
     this.lastPitch = next;
     this.lastX = d.x / d.w;
   }
-  ring(d, pitch, u = 0.17 + 0.13 * pitch, v = this.bellY(pitch)) {
+  ring(d, pitch, u = 0.17 + 0.13 * pitch, v = this.bellY(pitch), chord = false) {
     const { w, h, elapsed: t } = d;
     // Leave the last note visible when the finger is right over a bell.
     if (this.across(d)) v = Math.min(v, 1 - 76 / h);
@@ -89,7 +94,7 @@ class BeatDaydream {
     const near = this.track.visible(t).find((l) => !l.on && Math.abs(t - l.at) < 0.5 * this.beat);
     this.touched = t;
     this.rang[pitch] = t;
-    d.audio.note(pitch, 0.94, u);
+    d.audio.note(pitch, chord ? 0.65 : 0.94, u);
     if (near) {
       near.on = true;
       d.sparks.burst(w * 0.43, h * 0.56, 10, BeatDaydream.colors[pitch]);
@@ -100,7 +105,8 @@ class BeatDaydream {
     const snapped = d.viewStart + Math.round((t - d.viewStart) / eighth) * eighth + this.beat * 4;
     // Keep a quick run of notes distinct even if they share an eighth note.
     const prev = this.taps.at(-1);
-    const echo = prev?.left === 2 ? Math.max(snapped, prev.echo + 0.085) : snapped;
+    const together = chord && prev && t - prev.at < 0.12;
+    const echo = together ? prev.echo : prev?.left === 2 ? Math.max(snapped, prev.echo + 0.085) : snapped;
     this.taps.push({
       pitch,
       x: u,

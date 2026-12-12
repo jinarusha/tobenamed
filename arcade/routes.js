@@ -16,15 +16,15 @@ function drawVista(c, image, tile, w, h, pan = 0.5, zoom = 1, vertical = 0.5) {
 }
 
 // Reuse one canvas during each dissolve so both views can keep moving.
-const DISSOLVE_SECONDS = 2.4;
+const DISSOLVE_SECONDS = 4;
 function copyView(ctx, frame = document.createElement('canvas')) {
   if (frame.width !== ctx.canvas.width) frame.width = ctx.canvas.width;
   if (frame.height !== ctx.canvas.height) frame.height = ctx.canvas.height;
   frame.getContext('2d').drawImage(ctx.canvas, 0, 0);
   return frame;
 }
-function dissolveView(ctx, previous, seconds) {
-  const t = Math.min(1, Math.max(0, seconds / DISSOLVE_SECONDS));
+function dissolveView(ctx, previous, seconds, duration = DISSOLVE_SECONDS) {
+  const t = Math.min(1, Math.max(0, seconds / duration));
   if (t >= 1) return false;
   ctx.save();
   ctx.resetTransform();

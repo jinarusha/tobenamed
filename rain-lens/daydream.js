@@ -175,8 +175,10 @@ class LensDaydream {
   }
   position(d, b) {
     const age = d.elapsed - b.at;
+    const drift = d.reduced ? 0 : 0.078 * Math.sin(age * 0.9) * Math.min(age, 1);
+    const margin = b.w * 0.5 + 0.01;
     return {
-      x: d.w * (b.x + (d.reduced ? 0 : 0.078 * Math.sin(age * 0.9) * Math.min(age, 1))),
+      x: d.w * Road.clamp(b.x + (b.x > 0.5 ? -drift : drift), margin, 1 - margin),
       y: d.h * (b.y - (d.reduced ? 0 : 0.066 * age)),
       age,
     };
@@ -261,7 +263,12 @@ class LensDaydream {
     const p = this.stroke.at(-1);
     if (!p || Math.hypot((p.x - this.x) * d.w, (p.y - this.y) * d.h) > 2) {
       this.stroke.push({ x: this.x, y: this.y, t: this.last });
-      if (this.stroke.length > 800) this.stroke.splice(0, 200);
+      // Thin out older points on long drawings without moving the start
+      // star. Keep the same array so the mist and loop use the same path.
+      if (this.stroke.length > 800) {
+        const line = this.stroke;
+        line.splice(0, 600, ...line.slice(0, 600).filter((_, i) => i % 2 === 0));
+      }
     }
   }
   fog(d) {
@@ -287,9 +294,11 @@ class LensDaydream {
     ctx.lineCap = 'round';
     ctx.globalCompositeOperation = 'destination-out';
     ctx.lineWidth = Math.max(15, 30 * s);
-    this.streaks = this.streaks.filter((line) => line.length && t - line.at(-1).t < 22);
+    this.streaks = this.streaks.filter(
+      (line) => line.length && (line === this.stroke || t - line.at(-1).t < 22),
+    );
     for (const line of this.streaks) {
-      ctx.globalAlpha = Road.clamp((22 - t + line.at(-1).t) / 9, 0, 1);
+      ctx.globalAlpha = line === this.stroke ? 1 : Road.clamp((22 - t + line.at(-1).t) / 9, 0, 1);
       ctx.beginPath();
       ctx.moveTo(line[0].x * w, line[0].y * h);
       for (let i = 1; i < line.length; i++) {

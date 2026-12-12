@@ -44,6 +44,7 @@ const Album = (() => {
         name: d.fade.route.name,
         viewStart: d.fade.viewStart,
         duration: d.fade.duration,
+        seconds: d.fade.seconds,
       },
       duration,
       plane,
@@ -74,7 +75,10 @@ const Album = (() => {
     c.setTransform(canvas.width / d.w, 0, 0, canvas.height / d.h, 0, 0);
     d.route = route;
     d.viewStart = d.elapsed - (d.viewTime ?? d.elapsed);
-    if (d.fade) d.fade.route = Daydream.scenery(d.fade.name);
+    if (d.fade) {
+      d.fade.route = Daydream.scenery(d.fade.name);
+      d.fade.seconds ??= 2.4; // Pictures taken before the slower dissolves.
+    }
     d.keys = new Set();
     d.audio = { tempo: d.tempo, note() {} };
     d.sparks = new Road.Sparks();

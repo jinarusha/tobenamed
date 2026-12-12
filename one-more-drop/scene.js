@@ -289,7 +289,7 @@ class DropScene {
       c,
       this.route,
       state === 'home' ? 0 : run.elapsed,
-      12,
+      16,
       this.reduced,
       ({ tile, focus }) => {
         const drift = this.reduced ? 0 : (run.distance / DropCore.LENGTH) * 0.14;

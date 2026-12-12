@@ -7,15 +7,15 @@ class CarRadio {
     this.enabled = enabled;
     this.levels = levels;
     this.player = new Radio.Player();
-    this.lastNote = -1;
+    this.lastNotes = [];
   }
-  select(route) {
+  select(route, automatic = false) {
     this.route = route;
     this.history = [];
     const bpm = route.bpm ?? Radio.songs[route.song][0];
     this.tempo = Math.min(86, bpm * 0.94);
-    this.player.start(route.chords ? route : route.song, this.tempo / bpm, 0.38);
-    this.lastNote = -1;
+    this.player.start(route.chords ? route : route.song, this.tempo / bpm, automatic ? 0.8 : 0.38);
+    this.lastNotes.length = 0;
     this.elapsed = 0;
     this.mix();
   }
@@ -96,8 +96,9 @@ class CarRadio {
     const p = this.player;
     if (this.paused || !p.step) return;
     const at = this.elapsed + delay;
-    if (!delay && at - this.lastNote < 0.068) return;
-    if (!delay) this.lastNote = at;
+    const voice = this.route.Game.polyphonic ? index : 0;
+    if (!delay && at - (this.lastNotes[voice] ?? -1) < 0.068) return;
+    if (!delay) this.lastNotes[voice] = at;
     const bar = Math.floor(at / (p.step * 8));
     const chord = p.harmony[bar % p.harmony.length];
     const tones = [...new Set(chord.flatMap((n) => [n, n + 12]))].sort((a, b) => a - b);

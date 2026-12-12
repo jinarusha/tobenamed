@@ -3,8 +3,8 @@
 class CoastDaydream {
   static title = 'Coast Rush';
   static instrument = 'wind';
-  static hint = 'Trace the stars or hold to catch lights.';
-  static tip = 'Follow the gold spark to finish a picture. Tap again to begin another.';
+  static hint = 'Trace the gold star or hold to catch lights.';
+  static tip = 'Pick a picture in the star chart. Tap a finished picture to move on.';
   static get routes() {
     return SPRINTS.map((r, i) => ({
       ...r,
@@ -17,148 +17,7 @@ class CoastDaydream {
       pan: r.focus ?? 0.49,
     }));
   }
-  // Little connect-the-dots drawings seen from a moving car.
-  static pictures = [
-    // Sailboat, whale, paper plane and rabbit.
-    [
-      [-5, 1],
-      [-3, 3],
-      [3, 3],
-      [5, 1],
-      [-5, 1],
-      [0, 1],
-      [0, -4],
-      [-4, 0],
-      [0, 0],
-      [4, 0],
-      [1, -3],
-      [1, 1],
-    ],
-    [
-      [-5, 0],
-      [-4, -1.5],
-      [-2, -2],
-      [0, -1.5],
-      [2, 0.5],
-      [4, 0.5],
-      [5, -2],
-      [6, 0],
-      [5, 1],
-      [6, 2],
-      [4, 1.5],
-      [1, 2.2],
-      [-2, 2],
-      [-4, 1.4],
-      [-5, 0],
-    ],
-    [
-      [-5, -1],
-      [5, -3],
-      [1, 2],
-      [-1, 1],
-      [-2, 3],
-      [-2, 0],
-      [5, -3],
-      [-1, 1],
-      [-2, 3],
-      [-3, 0.5],
-      [-5, -1],
-    ],
-    [
-      [-4, 1],
-      [-4, -0.6],
-      [-2.5, -2],
-      [-1, -1.5],
-      [0, 0],
-      [1, -1],
-      [0.4, -3.5],
-      [1, -4],
-      [2, -1.5],
-      [3, -4],
-      [4, -3.5],
-      [3, -1],
-      [4, 0.4],
-      [3, 1.6],
-      [2, 2],
-      [2, 3],
-      [-4, 3],
-      [-4, 1],
-      [-5, 0],
-      [-5, 1],
-      [-4, 1],
-    ],
-    // Butterfly, fish, balloon and swallow.
-    [
-      [0, 0],
-      [-2, -3],
-      [-5, -3.6],
-      [-4.6, -0.6],
-      [-2.5, 0.4],
-      [-4, 2],
-      [-3, 3.5],
-      [-1, 3],
-      [0, 0],
-      [2, -3],
-      [5, -3.6],
-      [4.6, -0.6],
-      [2.5, 0.4],
-      [4, 2],
-      [3, 3.5],
-      [1, 3],
-      [0, 0],
-      [0, -2],
-    ],
-    [
-      [-5, 0],
-      [-2, -2],
-      [1, -2.3],
-      [4, 0],
-      [6, -2.2],
-      [5, 0],
-      [6, 2],
-      [4, 0],
-      [1, 2.1],
-      [-2, 2],
-      [-5, 0],
-      [-3, -0.25],
-    ],
-    [
-      [-1.2, 1],
-      [-3, -1],
-      [-2.75, -3],
-      [-1.5, -4],
-      [1.5, -4],
-      [2.75, -3],
-      [3, -1],
-      [1.2, 1],
-      [-1.2, 1],
-      [-0.9, 2.1],
-      [0.9, 2.1],
-      [1.2, 1],
-      [0.9, 2.1],
-      [0.7, 3.3],
-      [-0.7, 3.3],
-      [-0.9, 2.1],
-    ],
-    [
-      [-5, 3],
-      [-1, 0],
-      [-2, -1],
-      [-4, -1.6],
-      [-5, -4],
-      [-1.2, -2.2],
-      [1, -0.85],
-      [3, -1.2],
-      [5, -0.5],
-      [3, 0],
-      [2, 1],
-      [3, 3.7],
-      [0.6, 2.7],
-      [-0.4, 1.25],
-      [-3, 1.2],
-      [-5, 3],
-    ],
-  ];
+  static pictures = StarChart.pictures;
   changeView(d) {
     this.track = new Road.Lights(
       d.route.lights.map((l) => ({ at: l.time * 1.5, hold: l.hold * 1.5 })),
@@ -169,35 +28,43 @@ class CoastDaydream {
   }
   constructor(d) {
     this.changeView(d);
-    this.lastTouch = -1;
-    this.picture = d.route.number;
-    this.count = 0;
-    this.until = 0;
+    this.pick(StarChart.current ?? d.route.number, d.elapsed);
     this.energy = 0;
   }
+  pick(id, now) {
+    this.picture = id;
+    this.lastTouch = now;
+    this.count = StarChart.counts[id];
+    this.until = this.done = 0;
+    this.skip = null;
+    this.release();
+  }
   readyToLeave(d) {
-    return !this.done || d.elapsed - this.done >= 5;
+    return this.done ? d.elapsed - this.done >= 5 : d.elapsed - this.lastTouch > 3;
   }
   add(d, trace = false) {
     if (this.done || (!trace && d.elapsed < this.until)) return;
     this.count++;
     this.until = d.elapsed + 0.28;
     const points = CoastDaydream.pictures[this.picture];
+    // Album repaints use a still copy of the ride and must never save a turn.
+    if (d.id) StarChart.remember(this.picture, this.count);
     const [x, y] = this.position(d, points[this.count - 1]);
     d.audio.note(1 + (this.count % 5), 0.87, x / d.w);
     d.sparks.burst(x, y, 7);
     if (this.count === points.length) {
       this.done = Math.max(0.001, d.elapsed);
       this.tracing = false;
+      d.hint?.(StarChart.names[this.picture], 5);
       for (let k = 0; k < 3; k++) d.audio.note(3 + k, 0.5, 0.42 + k * 0.08, 0.21 + k * 0.24);
     }
   }
   scale(d) {
-    return Math.min(d.w * 0.07, d.h * 0.071);
+    return Math.min(d.w * 0.07, d.h * 0.068);
   }
   position(d, [x, y]) {
     const scale = this.scale(d);
-    const center = Math.max(d.h * 0.33, 4 * scale + 18);
+    const center = Math.max(d.h * 0.32, 4 * scale + 16);
     return [d.w * 0.49 + x * scale, center + y * scale];
   }
   cancel() {
@@ -250,30 +117,76 @@ class CoastDaydream {
     if (!this.done || d.reduced) return [x, y];
     const a = age * Math.PI;
     const wave = Math.sin(a);
-    switch (this.picture) {
-      case 0:
-        return [x + age * 0.58, y + 0.28 * wave + x * Math.sin(1.5 * a) * 0.06];
-      case 1:
-        return [x - age * 0.5, y + Math.max(0, x - 2) * 0.34 * wave - 0.75 * Math.sin(a * 0.48)];
-      case 2:
-        return [x + age * 1.15, y - 0.36 * age + Math.sin(a * 0.7) * 0.54 + 0.07 * x * wave];
-      case 3:
-        return [x + age * 0.45, y - Math.abs(wave) * 1.45 + (y < -2 ? 0.2 * wave : 0)];
-      case 4:
-        return [x * (0.32 + 0.68 * Math.cos(a * 1.52) ** 2) + age * 0.4, y + 0.59 * wave - 0.26 * age];
-      case 5:
-        return [x - 0.98 * age, y + Math.sin(x * 0.73 + a * 1.36) * 0.49];
-      case 6:
-        return [x + 0.36 * wave, y - age * 0.67];
+    // Linger inside the window for a photo, then drift away with the fade.
+    const drift = 0.26 * Math.max(0, age - 3.5) ** 2;
+    switch (StarChart.names[this.picture]) {
+      case 'Sailboat':
+        return [x + drift * 0.58, y + 0.28 * wave + x * Math.sin(1.5 * a) * 0.06];
+      case 'Whale':
+        return [x - drift * 0.5, y + Math.max(0, x - 2) * 0.34 * wave - 0.75 * Math.sin(a * 0.48)];
+      case 'Paper plane':
+        return [x + drift * 1.15, y - 0.36 * drift + Math.sin(a * 0.7) * 0.54 + 0.07 * x * wave];
+      case 'Rabbit':
+        return [
+          x + drift * 0.45,
+          y - Math.abs(wave) * Math.min(1.45, 10 / this.scale(d)) + (y < -2 ? 0.2 * wave : 0),
+        ];
+      case 'Butterfly':
+        return [x * (0.32 + 0.68 * Math.cos(a * 1.52) ** 2) + drift * 0.4, y + 0.59 * wave - 0.26 * drift];
+      case 'Fish':
+        return [x - 0.98 * drift, y + Math.sin(x * 0.73 + a * 1.36) * 0.49];
+      case 'Balloon':
+        return [x + 0.36 * wave, y - drift * 0.67];
+      case 'Swallow':
+        return [x + drift * 0.63, y * (0.5 + 0.5 * Math.cos(a * 1.34)) + 0.51 * wave - drift * 0.17];
+      case 'Moon':
+        return [x + 0.22 * wave, y + 0.28 * Math.sin(0.54 * a)];
+      case 'Kite':
+        return [
+          x + Math.sin(a * 0.6) * 0.6,
+          y - 0.18 * drift + (x < 0 ? 0.44 * Math.sin(x + a * 1.4) : 0.16 * wave),
+        ];
+      case 'Turtle':
+        return [x + drift * 0.42, y + 0.28 * wave + (y > 2 ? 0.42 * Math.sin(x + a) : 0)];
+      case 'Kitten':
+        return [x + 0.055 * y * wave, y + (y < -3 ? 0.28 * Math.abs(Math.sin(a * 2)) : 0)];
+      case 'Jellyfish':
+        return [
+          x * (1 + 0.08 * wave) + (y > 0 ? y * 0.14 * Math.sin(a * 1.25 + y) : 0),
+          y - 0.22 * drift + 0.25 * wave,
+        ];
+      case 'Tulip':
+      case 'Fir tree':
+        return [x + (3.8 - y) * 0.075 * Math.sin(a * 0.59), y];
+      case 'Heart': {
+        const size = 1 + 0.085 * Math.sin(a * 1.3) ** 4;
+        return [x * size, y * size];
+      }
+      case 'Umbrella':
+        return [x + 0.56 * Math.sin(0.73 * a) - y * 0.08 * wave, y + 0.25 * wave];
+      case 'Planet':
+        return [x + 0.26 * Math.sin(0.6 * a), y + 0.25 * wave + x * 0.05 * Math.sin(0.6 * a)];
+      case 'Cherries':
+        return [x + (y + 3.5) * Math.sin(a * 0.8) * 0.09, y];
+      case 'Owl':
+        return [
+          x + (Math.abs(x) > 3 ? Math.sign(x) * 0.6 * wave : 0),
+          y - (Math.abs(x) > 3 ? 1.8 * Math.abs(wave) : 0),
+        ];
+      case 'Music':
+        return [x + 0.38 * wave, y + 0.11 * x * Math.sin(a * 1.4) - drift * 0.18];
+      case 'Shooting star':
+        return [x + drift * 0.68, y - drift * 0.24 + 0.17 * Math.sin(x * 0.6 + a)];
       default:
-        return [x + age * 0.63, y * (0.5 + 0.5 * Math.cos(a * 1.34)) + 0.51 * wave - age * 0.17];
+        return [x, y];
     }
   }
   constellation(d, cx, cy) {
     const { ctx: c, w, h, s, elapsed: t } = d;
     const points = CoastDaydream.pictures[this.picture];
     const age = this.done ? t - this.done : 0;
-    const xy = points.map((p) => this.position(d, this.animate(d, p, age)));
+    const at = (x, y) => this.position(d, this.animate(d, [x, y], age));
+    const xy = points.map((p) => at(...p));
     c.save();
     if (this.done)
       c.globalAlpha = Road.clamp(
@@ -294,7 +207,7 @@ class CoastDaydream {
         fill.addColorStop(0.54, '#ffe7a455');
         fill.addColorStop(1, '#ff95ca4d');
         c.fillStyle = fill;
-        c.fill();
+        StarChart.fill(c, this.picture, xy);
         c.save();
         c.shadowColor = '#ffdda0';
         c.shadowBlur = 23;
@@ -307,6 +220,7 @@ class CoastDaydream {
       c.lineWidth = Math.max(1.7, 2.1 * s);
       c.stroke();
     }
+    if (this.done) StarChart.details(c, this.picture, at, this.scale(d), d.reduced ? 0 : age);
     if (this.done && this.picture === 1 && !d.reduced) {
       const [x, y] = xy[2];
       for (let i = 0; i < 14; i++) {
@@ -364,18 +278,21 @@ class CoastDaydream {
         if (this.done) Road.glow(c, x, y, 18 * s, '#ffc768', 0.62);
         Road.star(c, x, y, (this.done ? 9 : 7) * s);
         Road.disc(c, x, y, 2 * s, '#fff');
-      } else if (i !== this.count) Road.disc(c, x, y, 2.75 * s, '#fffbe6bb');
+      } else if (i !== this.count) Road.disc(c, x, y, Math.max(2.5, 2.95 * s), '#fffbe6d9');
     });
     if (!this.done) {
       const [x, y] = xy[this.count];
       const pulse = d.reduced ? 0 : Math.sin(t * 3.1);
       Road.glow(c, x, y, (25 + 3 * pulse) * s, '#ffbf48', 1);
-      c.strokeStyle = '#ffefb9e0';
-      c.lineWidth = 1.6 * s;
       c.beginPath();
-      c.arc(x, y, (15.5 + 2 * pulse) * s, 0, Road.tau);
+      c.arc(x, y, Math.max(15, 16 * s) + 1.8 * pulse, 0, Road.tau);
+      c.lineWidth = 4 * s;
+      c.strokeStyle = '#5e3444ba';
       c.stroke();
-      Road.star(c, x, y, 12 * s);
+      c.strokeStyle = '#ffe592';
+      c.lineWidth = Math.max(1.7, 2 * s);
+      c.stroke();
+      Road.star(c, x, y, Math.max(11, 12 * s));
     }
     c.restore();
   }
@@ -386,10 +303,8 @@ class CoastDaydream {
       speed = Math.max(100, w * 0.185);
     this.energy += ((held ? 1 : 0) - this.energy) * (1 - Math.exp(-dt * 5));
     if (this.done && (t - this.done > 7.5 || (this.skip && t - this.skip > 0.55))) {
-      this.skip = null;
-      this.picture = (this.picture + 1) % CoastDaydream.pictures.length;
-      this.count = 0;
-      this.done = 0;
+      this.pick(StarChart.next(this.picture), t);
+      d.hint?.('', 0);
     }
     c.save();
     const sky = c.createLinearGradient(0, 0, 0, h * 0.82);

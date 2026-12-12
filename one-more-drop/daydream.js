@@ -4,7 +4,7 @@ class DropDaydream {
   static title = 'One More Drop';
   static instrument = 'water';
   static hint = 'Tap a drop to follow it or drag to steer.';
-  static tip = 'Fill the ring to draw in more drops. Brush the flowers to hear them sing.';
+  static tip = 'Fill the ring to draw in more drops. Tap or brush the flowers to hear them sing.';
   static get routes() {
     return DropCore.routes.map((r, i) => ({
       ...r,
@@ -56,6 +56,10 @@ class DropDaydream {
     this.dragging = false;
     this.downX = x;
     this.downY = y;
+    if (!d.keyboard && !this.aimed) {
+      const flower = this.flowers.findLast((f) => Math.hypot(x - f.tx, y - f.top) < Math.max(23, 22 * d.s));
+      if (flower) this.chime(d, flower);
+    }
     if (!d.keyboard) this.aim(d);
   }
   move(d) {
@@ -72,41 +76,59 @@ class DropDaydream {
     const lift = d.touch && this.dragging ? Math.min(39, d.h * 0.12, (d.h - d.y) * 0.5) : 0;
     this.targetY = (d.y - lift) / d.h;
   }
-  plant(d, px, gold) {
-    const serial = this.seeds++;
-    const slots = Road.clamp(Math.floor(d.w / (41 * d.s)), 9, 30);
+  chime(d, f) {
+    f.touch = d.elapsed;
+    d.audio.note((f.i % 5) + 1, 0.7, f.u);
+    d.sparks.burst(f.tx, f.top, 8, '#fffba5');
+  }
+  place(flower, u) {
     // Plant near the catch, spreading to a free spot on either side.
-    const column = Math.round((px / d.w) * (slots - 1));
+    const slots = this.slots;
+    const column = Math.round(u * (slots - 1));
     let best = 0,
       oldest = 0;
     for (let offset = 0; offset < slots; offset++) {
       const step = Math.ceil(offset / 2) * (offset % 2 ? 1 : -1);
       const i = (column + step + slots) % slots;
-      const flower = this.flowers.find((f) => f.i === i);
-      if (!flower) {
+      const other = this.flowers.find((f) => f.i === i);
+      if (!other) {
         best = i;
         break;
       }
-      if (offset === 0 || flower.at < oldest) {
-        oldest = flower.at;
+      if (offset === 0 || other.at < oldest) {
+        oldest = other.at;
         best = i;
       }
     }
     this.flowers = this.flowers.filter((f) => f.i !== best);
-    this.flowers.push({
-      i: best,
-      u: (best + 0.5) / slots,
-      from: px / d.w,
-      sy: this.y,
-      at: d.elapsed,
-      season: d.route.number,
-      serial,
-      gold,
-      touch: -3,
-    });
+    flower.i = best;
+    flower.u = (best + 0.5) / slots;
+    this.flowers.push(flower);
+  }
+  plant(d, px, gold) {
+    this.place(
+      {
+        from: px / d.w,
+        sy: this.y,
+        at: d.elapsed,
+        season: d.route.number,
+        serial: this.seeds++,
+        gold,
+        touch: -3,
+      },
+      px / d.w,
+    );
   }
   garden(d, x, y, r) {
     const { ctx: c, w, h, s, elapsed: t, reduced } = d;
+    const slots = Road.clamp(Math.floor(w / (41 * s)), 9, 30);
+    if (this.slots !== slots) {
+      // Re-space the same flowers on rotation, keeping the newest blooms.
+      const old = this.flowers.slice(-slots);
+      this.flowers = [];
+      this.slots = slots;
+      for (const f of old) this.place(f, f.u);
+    }
     this.flowers = this.flowers.filter((f) => t - f.at < 34);
     const colors = [
       ['#ffc8da', '#ff82a1'],
@@ -133,12 +155,10 @@ class DropDaydream {
       const top = h - (1 - (1 - grow) ** 3) * height;
       const sway = reduced ? 0 : Math.sin(t * 1.68 + seed * 0.76) * 5 + Math.sin(t * 0.5 + seed * 0.13) * 4;
       const tx = plantX + s * (sway + 10 * Math.sin(2.61 * seed));
+      f.tx = tx;
+      f.top = top;
       const near = Math.hypot(tx - x, top - y) < r + 22 * s;
-      if (near && age > 1.4 && !f.near && t - f.touch > 1.45) {
-        f.touch = t;
-        d.audio.note((f.i % 5) + 1, 0.7, f.u);
-        d.sparks.burst(tx, top, 8, '#fffba5');
-      }
+      if (near && age > 1.4 && !f.near && t - f.touch > 1.45) this.chime(d, f);
       f.near = near;
       const wave = reduced ? 0 : Math.max(0, 1 - (t - f.touch) / 1.3);
       c.save();
@@ -285,7 +305,7 @@ class DropDaydream {
         d.audio.note(p.gold ? 5 : 1 + (this.mass % 4), 0.76, this.x);
         d.sparks.burst(x, center, p.gold ? 15 : 6, p.gold ? '#ffe58b' : '#dcfffa');
         if (this.mass >= 8) {
-          this.mass = 0;
+          this.mass -= 8;
           this.mag = 4;
           d.audio.note(4, 0.55, this.x, 0.21);
           d.audio.note(5, 0.35, this.x, 0.44);
