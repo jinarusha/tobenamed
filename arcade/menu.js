@@ -233,18 +233,21 @@
     )
       return;
     const key = event.code;
+    const extra = byId(gentle ? 'drive' : 'records');
+    const choices = [...cards, extra];
     const columns = getComputedStyle(byId('games')).gridTemplateColumns.split(' ').length;
     const delta = {
       ArrowLeft: -1,
       ArrowRight: 1,
-      ArrowUp: columns < cards.length ? -columns : -1,
-      ArrowDown: columns < cards.length ? columns : 1,
+      ArrowUp: columns < choices.length ? -columns : -1,
+      ArrowDown: columns < choices.length ? columns : 1,
     }[key];
     if (delta) {
       event.preventDefault();
-      select(index + delta);
-      cards[index].focus();
-      chime([392, 494, 587, 659, 784][index]);
+      const current = event.target === extra ? cards.length : index;
+      const next = (current + delta + choices.length) % choices.length;
+      choices[next].focus();
+      chime([392, 494, 587, 659, 784, 880][next]);
     } else if (!event.repeat) {
       if (key === 'KeyO' && gentle) Album.open();
       if (key === 'KeyM') byId('sound').click();

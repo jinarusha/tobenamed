@@ -52,7 +52,7 @@ const Daydream = (() => {
   }
   const $ = (id) => document.getElementById(id);
   const storageKey = 'backseat-daydream-v1';
-  const intervals = [15, 30, 60, 120];
+  const intervals = [...$('view-interval').options].map((o) => Number(o.value));
   const arrows = ['ArrowDown', 'ArrowLeft', 'ArrowUp', 'ArrowRight', 'KeyA', 'KeyD'];
   class Ride {
     static hasView(name) {
@@ -84,14 +84,17 @@ const Daydream = (() => {
       this.held = false;
       this.levels = { song: 82, road: 48, play: 76 };
       this.places = {};
-      this.interval = 30;
+      this.interval = 60;
       this.pinned = {};
       try {
         const saved = JSON.parse(localStorage.getItem(storageKey));
         for (const key in this.levels)
           if (Number.isFinite(saved?.levels?.[key])) this.levels[key] = Road.clamp(saved.levels[key], 0, 100);
         if (saved?.places && typeof saved.places === 'object') this.places = saved.places;
-        if (intervals.includes(saved?.interval)) this.interval = saved.interval;
+        // The original game wrote 30 on every visit, even without a choice.
+        // Migrate that default once. A newly chosen 30 seconds must stick.
+        const seconds = saved?.viewSeconds ?? (saved?.interval === 30 ? null : saved?.interval);
+        if (intervals.includes(seconds)) this.interval = seconds;
         if (saved?.pinned && typeof saved.pinned === 'object') this.pinned = saved.pinned;
       } catch {}
       this.stay = !this.long && this.pinned[id] === true;
@@ -113,7 +116,7 @@ const Daydream = (() => {
         const settings = {
           places: this.places,
           levels: this.levels,
-          interval: this.interval,
+          viewSeconds: this.interval,
           pinned: this.pinned,
         };
         localStorage.setItem(storageKey, JSON.stringify(settings));
@@ -161,7 +164,7 @@ const Daydream = (() => {
     get viewTime() {
       return this.elapsed - this.viewStart;
     }
-    select(index) {
+    select(index, automatic = false) {
       const previous = this.route;
       this.index = (index + this.routes.length) % this.routes.length;
       const r = this.routes[this.index];
@@ -172,6 +175,7 @@ const Daydream = (() => {
         this.fade = continuing
           ? { route: previous, viewStart: this.viewStart, duration: this.duration, bank: this.bank }
           : { frame: copyView(this.ctx) };
+        this.fade.seconds = automatic ? DISSOLVE_SECONDS : 1;
       }
       this.route = r;
       if (!continuing) {
@@ -186,7 +190,7 @@ const Daydream = (() => {
       r.photo = loadArt(r);
       loadArt(this.routes[(this.index + 1) % this.routes.length]);
       this.bank = null;
-      this.audio.select(r);
+      this.audio.select(r, automatic);
       if (continuing) this.game.changeView?.(this);
       else this.game = new r.Game(this);
       this.places[this.id] = this.index;
@@ -195,9 +199,13 @@ const Daydream = (() => {
       $('drive-name').textContent = r.name;
       $('station').setAttribute('aria-label', r.Game.title + ' · ' + r.name + '. Choose scenery');
       $('view').setAttribute('aria-label', r.Game.title + ' on ' + r.name);
-      $('drive-hint').textContent = r.Game.hint;
-      this.hintEnd = this.time + (previous?.Game === r.Game ? 0 : 6);
-      $('drive-hint').classList.toggle('faded', this.time >= this.hintEnd);
+      $('star-chart').hidden = r.Game !== CoastDaydream;
+      if (!continuing) this.hint(r.Game.hint, 6);
+    }
+    hint(text, duration) {
+      $('drive-hint').textContent = text;
+      this.hintEnd = this.time + duration;
+      $('drive-hint').classList.toggle('faded', !duration);
     }
     release() {
       // An interrupted gesture must never turn into a tap on resume.
@@ -223,7 +231,7 @@ const Daydream = (() => {
           const next = (this.index + 1) % this.routes.length;
           const sameGame = this.routes[next].Game === this.route.Game;
           const finished = !this.held && !this.keys.size && this.game.readyToLeave?.(this) !== false;
-          if (sameGame || finished || this.elapsed >= this.nextChange + 6) this.select(next);
+          if (sameGame || finished || this.elapsed >= this.nextChange + 6) this.select(next, true);
         }
         if (this.time > this.hintEnd) $('drive-hint').classList.add('faded');
         this.audio.update(this.viewTime);
@@ -232,7 +240,11 @@ const Daydream = (() => {
         this.game.draw(this, dt);
         this.sparks.draw(this, dt);
         if (this.plane != null) Road.plane(this, this.time - this.plane);
-        if (this.fade && !this.fade.route && !dissolveView(this.ctx, this.fade.frame, this.viewTime))
+        if (
+          this.fade &&
+          !this.fade.route &&
+          !dissolveView(this.ctx, this.fade.frame, this.viewTime, this.fade.seconds)
+        )
           this.fade = null;
         this.ctx.restore();
       }
@@ -246,15 +258,27 @@ const Daydream = (() => {
       this.audio.pause(!this.mixing);
       const r = this.route;
       $('drive-kicker').textContent = this.long ? 'Long Drive · ' + r.Game.title : r.Game.title;
-      $('drive-title').textContent = { break: r.name, routes: 'Choose a view', mix: 'By the window' }[page];
-      for (const name of ['break', 'routes', 'mix']) $('drive-' + name).hidden = page !== name;
+      $('drive-title').textContent = {
+        break: r.name,
+        routes: 'Choose a view',
+        mix: 'By the window',
+        stars: 'Star chart',
+      }[page];
+      for (const name of ['break', 'routes', 'mix', 'stars']) $('drive-' + name).hidden = page !== name;
       $('rest-instruction').textContent = r.Game.hint + ' ' + r.Game.tip;
       $('song').textContent = '♫  ' + r.song + '  ·  ' + r.name;
       $('stay').checked = this.stay;
       $('view-interval').value = String(this.interval);
       $('view-interval').disabled = this.stay;
       if (!this.dialog.open) this.dialog.showModal();
-      if (page === 'routes') this.list();
+      if (page === 'stars') {
+        StarChart.show($('drive-stars'), this.game.picture, (id) => {
+          this.game.pick(id, this.elapsed);
+          StarChart.remember(id, this.game.count);
+          this.hint(StarChart.names[id], 3);
+          this.resume();
+        });
+      } else if (page === 'routes') this.list();
       else $(page === 'break' ? 'drive-resume' : 'song-level').focus({ preventScroll: true });
     }
     list() {
@@ -283,6 +307,7 @@ const Daydream = (() => {
     resume() {
       this.samples.stop();
       this.dialog.close();
+      $('drive-stars').replaceChildren();
       if (this.mixing) this.audio.player.stop();
       this.mixing = false;
       this.paused = false;
@@ -302,6 +327,7 @@ const Daydream = (() => {
         this.canvas.focus({ preventScroll: true });
       });
       click('camera', () => Album.take(this));
+      click('star-chart', () => this.open('stars'));
       click('last-print', () => Album.open(this));
       click('show-album', () => Album.open(this));
       click('drive-home', this.host.exit);
@@ -361,7 +387,19 @@ const Daydream = (() => {
         this.y = Road.clamp(e.clientY - b.top, 0, this.h);
       };
       listen(this.canvas, 'pointerdown', (e) => {
-        if (!e.isPrimary || e.button !== 0 || this.paused || this.held) return;
+        if (e.button !== 0 || this.paused) return;
+        if (!e.isPrimary) {
+          // An extra finger can add a chord without moving the main swipe.
+          if (this.touch && this.pointer != null && e.pointerType === 'touch' && this.game.chord) {
+            e.preventDefault();
+            const rect = this.canvas.getBoundingClientRect();
+            this.game.chord(this, e.clientX - rect.left, e.clientY - rect.top);
+          }
+          return;
+        }
+        if (this.held) return;
+        // Don't hide a new gesture under a still frame of the previous game.
+        if (this.fade && !this.fade.route) this.fade = null;
         e.preventDefault();
         this.canvas.focus({ preventScroll: true });
         this.audio.unlock();
@@ -459,6 +497,7 @@ const Daydream = (() => {
       this.audio.close();
       this.samples.stop();
       this.dialog.close();
+      $('drive-stars').replaceChildren();
       $('window-seat').hidden = true;
       this.canvas.width = 1;
     }

@@ -1,6 +1,6 @@
 # Backseat Arcade
 
-Five games about watching the world go by through a car window. Open [index.html](index.html) in a browser to play. Everything runs locally, including the music, artwork and fonts.
+Five games about watching the world go by through a car window. [Play Backseat Arcade](https://jinarusha.github.io/tobenamed/) or open [index.html](index.html) in a browser. Everything runs locally, including the music, artwork and fonts.
 
 One version works on phones, tablets and computers. Tap or click a cover to play, or choose **Long Drive** to visit all five games. On a keyboard, use the arrows to pick a game and Enter to start. To switch games, use the back arrow or the browser’s Back button. Sound and pause are on the car door in Daydream and at the top of the screen in Classic.
 
@@ -20,19 +20,19 @@ itch.io can host the same folder as an HTML game. Pages there run inside an itch
 
 ## Daydream
 
-Daydream is the default. Nothing costs you a life or ends your ride. Play as much as you like, or put the controls down and watch the scenery drift by. Choose **[Long Drive](index.html#long-drive)** to travel through all five games and all 26 views in a continuous loop.
+Daydream is the default. Nothing costs you a life or ends your ride. Play as much as you like, or put the controls down and watch the scenery drift by. Choose **[Long Drive](https://jinarusha.github.io/tobenamed/#long-drive)** to travel through all five games and all 26 views in a continuous loop.
 
 | Game | A little thing to try |
 | --- | --- |
-| [Scenery Hop](index.html#daydream/scenery-hop) | Tap for one hop. Hold to sail over the rooftops on a dandelion. Slide up or down to steer. Gather lights to make little birds follow you. The gold ring marks where you’ll land when you let go. |
-| [Backseat Beat](index.html#daydream/backseat-beat) | Tap the bells or slide along them. On a wide phone the bells run along the bottom of the window. A quick sweep plays each note you cross. Listen for two echoes. |
-| [One More Drop](index.html#daydream/one-more-drop) | Tap a bead to follow it or drag to steer. Fill eight pearls to pull in nearby drops. Each catch waters the garden. Brush the flowers to play them. |
-| [Rain Lens](index.html#daydream/rain-lens) | Draw in the mist with your finger. Return to the little star and lift when the outline glows. Tap the glass to blow a round bubble. Tap a bubble to pop it. |
-| [Coast Rush](index.html#daydream/rain-lens-astra) | Trace the stars in order, following the gold spark, or hold the glass as the lamps pass. Each of the eight pictures comes to life when you finish. Let it drift away or tap after a moment to start the next one. |
+| [Scenery Hop](https://jinarusha.github.io/tobenamed/#daydream/scenery-hop) | Tap for one hop. Hold to sail over the rooftops on a dandelion. Slide up or down to steer. Gather lights to make little birds follow you. The gold ring marks where you’ll land when you let go. |
+| [Backseat Beat](https://jinarusha.github.io/tobenamed/#daydream/backseat-beat) | Tap two bells together for a chord, or sweep across all six. On a wide phone the bells run along the bottom of the window. Listen for two echoes. |
+| [One More Drop](https://jinarusha.github.io/tobenamed/#daydream/one-more-drop) | Tap a bead to follow it or drag to steer. Fill eight pearls to pull in nearby drops. Each catch waters the garden. Tap the flowers or brush them with your drop to play them. |
+| [Rain Lens](https://jinarusha.github.io/tobenamed/#daydream/rain-lens) | Draw in the mist with your finger. Return to the little star and lift when the outline glows. Tap the glass to blow a round bubble. Tap a bubble to pop it. |
+| [Coast Rush](https://jinarusha.github.io/tobenamed/#daydream/rain-lens-astra) | Follow the gold spark, or hold the glass as the lamps pass. The **Star chart** lets you choose any of 24 pictures. A little star marks each one you’ve finished. Pick up an unfinished drawing whenever you like. |
 
-Every 30 seconds, a new landscape and song fade in. Keep playing through the change. Your drawing, flowers, notes, glide or constellation will carry over. Pausing stops the timer.
+Every minute, a new landscape and song fade in. Keep playing through the four-second dissolve. Your drawing, flowers, notes, glide or constellation will carry over. Pausing stops the timer.
 
-Tap the name on the car door to choose a view or change the interval for all five games to 15, 30, 60 or 120 seconds. **Stay here** holds the current view for this game. Swipe the name or tap the buttons beside it to change views. Tap the paper plane to send it flying across the window. Each game remembers your last view and whether you pinned it. Long Drive starts fresh each time and waits up to six extra seconds for you to finish a gesture before switching games.
+Tap the name on the car door to choose a view or set the interval for all five games to 15, 30, 45, 60, 90, 120 or 180 seconds. **Stay here** holds the current view for this game. Swipe the name or tap the buttons beside it to change views in a second. Tap the paper plane to send it flying across the window. Each game remembers your last view and whether you pinned it. Long Drive starts fresh each time and waits up to six extra seconds for you to finish a gesture before switching games.
 
 The sliders on the door adjust music, road and weather noise, and play sounds independently. Sound starts with a user gesture. The operating system’s reduced motion setting turns off scenery pans, particles and several other effects.
 

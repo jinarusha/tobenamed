@@ -229,7 +229,10 @@ async function verify(browser) {
     console.log('Finished', id);
   }
   await page.reload();
-  await page.locator('#records').click();
+  await page.keyboard.press('ArrowLeft');
+  assert.equal(await page.evaluate(() => document.activeElement.id), 'records');
+  await page.keyboard.press('Enter');
+  await page.locator('#scores strong').first().waitFor();
   const scores = await page.locator('#scores strong').allTextContents();
   assert.equal(scores.length, 5);
   assert.ok(

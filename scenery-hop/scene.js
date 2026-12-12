@@ -402,7 +402,8 @@ class HopScene extends HopArtist {
       ? Math.min(1, run.time / (run.goal * (run.express ? 1.9 : run.route.pace + 0.36)))
       : 0;
     const home = state === 'home';
-    this.backdrop.draw(c, this.route, home ? 0 : run.time, run?.practice ? 5 : 14, this.reduced, (view) => {
+    const interval = run?.practice ? 7 : run?.express ? 16 : 22;
+    this.backdrop.draw(c, this.route, home ? 0 : run.time, interval, this.reduced, (view) => {
       if (!Number.isInteger(view.tile) || !this.season(view, progress, home))
         this.background(progress, run?.express);
     });

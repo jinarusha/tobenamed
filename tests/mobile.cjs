@@ -116,6 +116,8 @@ async function verify(browser) {
     await checkControls(page, 'menu ' + width);
     await open('scenery-hop');
     await checkControls(page, 'ride ' + width);
+    assert.equal(await page.evaluate(() => ride.interval), 60);
+    assert.ok(await page.locator('#star-chart').isHidden());
     await exit();
   }
 
@@ -128,7 +130,8 @@ async function verify(browser) {
   await tap('#camera');
   await swipe(page.locator('#station'));
   assert.ok(await page.evaluate(() => ride.index === 1 && ride.game.step === 1 && !ride.paused));
-  await tick(2.5);
+  await tick(1.1);
+  assert.ok(await page.evaluate(() => !ride.fade), 'Manual changes should still feel immediate');
   await tap('#camera');
   await tap('#last-print');
   await rotate(phone);
@@ -139,6 +142,21 @@ async function verify(browser) {
   await exit();
 
   await open('backseat-beat');
+  const pane = await view.boundingBox();
+  const fingers = [0, 4].map((i, id) => ({
+    x: pane.x + pane.width * 0.86,
+    y: pane.y + pane.height * (0.82 - 0.12 * i),
+    id,
+  }));
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: fingers });
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  const chord = await page.evaluate(() => ({
+    bells: ride.game.taps.map((t) => t.pitch),
+    echoes: new Set(ride.game.taps.map((t) => t.echo)).size,
+    voices: new Set(ride.audio.history.filter((n) => n.at === ride.viewTime).map((n) => n.pitch)).size,
+  }));
+  assert.deepEqual(chord, { bells: [0, 4], echoes: 1, voices: 2 });
+  await tick(0.2);
   await swipe(view, 0.72, 0.84, 0.72, 0.19);
   await tick(0.6);
   const pitches = () => page.evaluate(() => ride.game.taps.slice(-6).map((n) => n.pitch));
@@ -155,6 +173,17 @@ async function verify(browser) {
   assert.ok(await page.evaluate(() => ride.game.x > 0.7 && ride.game.y < 0.62));
   await rotate(phone);
   assert.ok(await page.evaluate(() => ride.game.x > 0.7));
+  await tick(12);
+  const flower = await page.evaluate(() => {
+    const f = ride.game.flowers.find((f) => f.tx && ride.elapsed - f.at > 1.5);
+    const b = ride.canvas.getBoundingClientRect();
+    return [b.x + f.tx, b.y + f.top];
+  });
+  await page.touchscreen.tap(...flower);
+  assert.ok(await page.evaluate(() => ride.game.flowers.some((f) => f.touch === ride.elapsed)));
+  await rotate(wide);
+  assert.ok(await page.evaluate(() => ride.game.flowers.every((f) => f.u === (f.i + 0.5) / ride.game.slots)));
+  await rotate(phone);
   await exit();
   await open('rain-lens');
   await view.tap();
@@ -167,9 +196,29 @@ async function verify(browser) {
   );
   await exit();
   await open('rain-lens-astra');
+  await checkControls(page, 'Coast Rush landscape');
   await view.tap();
   await rotate(phone);
   assert.ok(await page.evaluate(() => ride.game.count > 0));
+  await checkControls(page, 'Coast Rush portrait');
+  await tap('#star-chart');
+  const paused = await page.evaluate(() => ride.elapsed);
+  await rotate(wide);
+  assert.equal(await page.evaluate(() => ride.elapsed), paused);
+  await page.locator('#drive-stars button').filter({ hasText: 'Moon' }).tap();
+  const stars = await page.evaluate(() => {
+    const b = ride.canvas.getBoundingClientRect();
+    return CoastDaydream.pictures[ride.game.picture].map((p) => {
+      const [x, y] = ride.game.position(ride, p);
+      return { x: b.x + x, y: b.y + y };
+    });
+  });
+  for (const [i, star] of stars.entries())
+    await cdp.send('Input.dispatchTouchEvent', { type: i ? 'touchMove' : 'touchStart', touchPoints: [star] });
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  await tick(0.2);
+  assert.ok(await page.evaluate(() => ride.game.done && !ride.held));
+  await rotate(phone);
   await exit();
 
   await tap('#classic');

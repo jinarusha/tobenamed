@@ -26,7 +26,7 @@ class HopDaydream {
     this.phase = d.route.number;
   }
   readyToLeave() {
-    return !this.glide;
+    return !this.glide && !this.queued && !(this.flying && this.manual);
   }
   jump(d, manual) {
     this.lead = Math.max(0, this.camera - this.step);
@@ -41,6 +41,15 @@ class HopDaydream {
     this.startY = d.y / d.h;
     if (this.flying) this.queued = true;
     else this.jump(d, true);
+  }
+  release(d) {
+    // Lock in the marked roof on finger-up. A quick second tap can then
+    // queue the next hop, even if it comes in before the next frame.
+    const g = this.glide;
+    if (g && !g.landing) {
+      g.landing = { start: d.elapsed, from: g.at, y: g.y, to: this.landingAt(g.at) };
+      this.queued = false;
+    }
   }
   perch(d, n) {
     // Keep every visible perch in place. New ones enter with the next view.
@@ -161,10 +170,7 @@ class HopDaydream {
     }
     const g = this.glide;
     if (g) {
-      if (!d.held && !g.landing) {
-        g.landing = { start: t, from: g.at, y: g.y, to: this.landingAt(g.at) };
-        this.queued = false;
-      }
+      if (!d.held) this.release(d);
       if (g.landing) {
         const land = g.landing;
         const u = Road.clamp((t - land.start) / 0.78, 0, 1);
@@ -260,13 +266,14 @@ class HopDaydream {
     }
     if (this.friends > 0) {
       const count = Math.ceil(this.friends);
+      const spacing = Math.min(size, riderX / (80 + (count - 1) * 36));
       for (let i = 0; i < count; i++) {
         const phase = reduced ? 0 : t * 6 + i * 1.9;
         this.bird(
           c,
-          riderX - (56 + i * 36) * size,
+          riderX - (56 + i * 36) * spacing,
           riderY + (-46 + Math.sin(phase * 0.27) * 14 - (i % 2) * 20) * size,
-          size * 0.88,
+          spacing * 0.88,
           phase,
           ['#397ca2', '#ee9560', '#8d74ae'][i],
         );

@@ -321,7 +321,7 @@
         c,
         BeatCore.routes[theme],
         home ? 0 : t,
-        home ? 20 : Math.min(20, run.duration / 2),
+        home ? 30 : run.duration * 0.55,
         this.reduced,
         (view) => {
           const viewIndex = BeatCore.routes.indexOf(view);

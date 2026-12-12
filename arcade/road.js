@@ -192,7 +192,7 @@ const Road = (() => {
       fade.frame = copyView(ctx, fade.frame);
     }
     paintLandscape(d, d);
-    if (fade?.route && !dissolveView(ctx, fade.frame, d.viewTime)) d.fade = null;
+    if (fade?.route && !dissolveView(ctx, fade.frame, d.viewTime, fade.seconds)) d.fade = null;
   }
   function paintLandscape(d, view) {
     const { ctx: c, w, h, s, time: t, reduced } = d;

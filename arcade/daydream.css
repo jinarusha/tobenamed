@@ -629,6 +629,9 @@
   color: #995230;
   transform: rotate(0);
 }
+#last-print:not([hidden]) ~ #drive-hint {
+  opacity: 0;
+}
 #last-print canvas {
   width: 100%;
   height: auto;
@@ -1088,5 +1091,116 @@
   }
   .view-settings {
     padding-top: 3px;
+  }
+}
+
+/* Keep the constellation and the passing lights clear, even on a short phone. */
+#star-chart {
+  position: absolute;
+  right: 4%;
+  bottom: 5%;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 6px 13px;
+  border: 1px solid #ffdf9d94;
+  background: #171b30d9;
+  color: #fff3d2;
+  font: 600 14px Space, system-ui, sans-serif;
+  border-radius: 24px;
+  box-shadow: 0 2px 6px #2513332e;
+}
+#star-chart svg {
+  color: #ffd27c;
+}
+.car-window:has(#star-chart:not([hidden])) #drive-hint {
+  top: auto;
+  bottom: 5%;
+  left: 4%;
+  transform: none;
+  max-width: calc(92% - 136px);
+  padding: 8px 13px;
+  font-size: 14px;
+  min-height: 44px;
+  display: grid;
+  align-items: center;
+}
+#glovebox:has(#drive-stars:not([hidden])) {
+  width: min(680px, 94vw);
+  color: #fff2d4;
+  border-color: #d4af7d99;
+  background:
+    radial-gradient(ellipse at 88% 20%, #83598759, transparent 56%),
+    linear-gradient(158deg, #1c253e, #2e3157 56%, #26233e);
+}
+#glovebox:has(#drive-stars:not([hidden])) .drive-page-head {
+  color: #ffcf88;
+}
+#glovebox:has(#drive-stars:not([hidden])) .drive-page {
+  padding: clamp(10px, 3.2vmin, 20px);
+}
+#glovebox:has(#drive-stars:not([hidden])) h2 {
+  margin: 0 0 12px;
+}
+#drive-stars {
+  display: grid;
+  gap: 8px;
+  grid-template-columns: repeat(auto-fit, minmax(min(27%, 96px), 1fr));
+  max-height: min(60dvh, calc(90dvh - 145px - env(safe-area-inset-top) - env(safe-area-inset-bottom)));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-color: #ffdd9a70 transparent;
+  scrollbar-width: thin;
+}
+#glovebox #drive-stars button {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  border: 1px solid #c6dafa36;
+  border-radius: 13px;
+  padding: 6px 2px 9px;
+  color: #eceaff;
+  font: 600 clamp(12px, 2.9vmin, 14px)/1.25 Space, system-ui, sans-serif;
+  background:
+    radial-gradient(circle at 16% 27%, #daedff7d 0.7px, transparent 1.4px),
+    radial-gradient(circle at 79% 63%, #fae3ff80 0.8px, transparent 1.2px),
+    radial-gradient(ellipse at 50% 60%, #6269a85c, transparent 74%),
+    #14193594;
+}
+#glovebox #drive-stars button[aria-pressed=true],
+#glovebox #drive-stars button:hover {
+  border-color: #ffd58a;
+  color: #ffe1ad;
+  background-color: #584969;
+}
+#drive-stars button:focus-visible {
+  outline-offset: -3px;
+}
+#drive-stars button.lit::after {
+  content: '✦';
+  position: absolute;
+  top: 4px;
+  right: 6px;
+  color: #ffcf68;
+  font-size: 15px;
+}
+#drive-stars canvas {
+  width: 96%;
+  max-width: 110px;
+  height: auto;
+  margin-bottom: 4px;
+}
+@media (max-height: 480px) {
+  #glovebox:has(#drive-stars:not([hidden])) h2 {
+    font-size: 25px;
+    margin-top: -4px;
+  }
+  #drive-stars {
+    max-height: calc(90dvh - 114px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  }
+  #drive-stars canvas {
+    max-width: 90px;
   }
 }

@@ -106,7 +106,7 @@ class RainScene {
       road,
       ride,
       sceneryTime,
-      Math.min(20, ride.duration / 2),
+      Math.min(32, ride.duration * 0.6),
       this.reducedMotion.matches,
       (view) => {
         const landscape = document.getElementById(view.tile == null ? view.id + '-scene' : 'atlas');

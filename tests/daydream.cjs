@@ -30,13 +30,15 @@ async function verify(browser) {
   });
   await page.goto(pathToFileURL(path.resolve(__dirname, '../index.html')).href);
   // Observe the current ride without exposing a test API to players.
-  await page.evaluate(() => {
-    const view = Road.landscape;
-    Road.landscape = (d) => {
-      if (d.canvas.id === 'view') window.ride = d;
-      view(d);
-    };
-  });
+  const observe = () =>
+    page.evaluate(() => {
+      const view = Road.landscape;
+      Road.landscape = (d) => {
+        if (d.canvas.id === 'view') window.ride = d;
+        view(d);
+      };
+    });
+  await observe();
   const tap = (selector) => page.locator(selector).tap();
   const tick = (seconds) => page.evaluate((s) => tick(s), seconds);
   const key = (name) => page.keyboard.press(name);
@@ -50,7 +52,15 @@ async function verify(browser) {
     await page.locator('#menu:not([hidden])').waitFor();
   };
   assert.equal(await page.locator('#gentle').getAttribute('aria-pressed'), 'true');
+  // Menu navigation includes Long Drive in the sixth slot.
+  await key('ArrowLeft');
+  assert.equal(await page.evaluate(() => document.activeElement.id), 'drive');
+  await key('ArrowRight');
+  assert.equal(await page.evaluate(() => document.activeElement.dataset.game), 'scenery-hop');
+  // A previous release saved 30 even for players who never opened Settings.
+  await page.evaluate(() => localStorage.setItem('backseat-daydream-v1', JSON.stringify({ interval: 30 })));
   await start('scenery-hop');
+  assert.equal(await page.evaluate(() => ride.interval), 60);
   await page.waitForFunction(() => ride.audio.ctx?.state === 'running', null, { polling: 50 });
   await tick(0.2);
   assert.ok(await page.evaluate(() => !!ride.audio.player.mix));
@@ -94,6 +104,12 @@ async function verify(browser) {
   await tick(1);
   assert.ok(await page.evaluate(() => !ride.game.flying && ride.game.step >= 6));
   assert.equal(await page.evaluate(() => ride.game.step), landing);
+  await page.keyboard.down('Space');
+  await tick(0.75);
+  await page.keyboard.up('Space');
+  await key('Space');
+  await tick(0.9);
+  assert.ok(await page.evaluate(() => ride.game.flying && !ride.game.glide && ride.game.manual));
   await exit();
 
   await start('backseat-beat');
@@ -207,6 +223,20 @@ async function verify(browser) {
   await tap('#drive-resume');
   await tick(0.6);
   assert.equal(await page.evaluate(() => ride.game.bubbles.length), 1);
+  // A long, unbroken line retains its start even on a high refresh display.
+  await page.evaluate(() => {
+    const game = ride.game;
+    ride.x = 65;
+    ride.y = 160;
+    game.press(ride);
+    const first = game.stroke[0];
+    for (let i = 0; i < 1050; i++) {
+      ride.x = 65 + (i % 40) * 5;
+      game.move(ride);
+    }
+    if (game.stroke[0] !== first || game.stroke.length > 800) throw Error('Lost the start of a drawing');
+    game.cancel();
+  });
   // Keep a real stroke active while the scenery changes behind it.
   await page.evaluate(() => {
     ride.elapsed = ride.nextChange - 0.1;
@@ -222,7 +252,7 @@ async function verify(browser) {
   await page.locator('#stay').check();
   await tap('#close-drive-page');
   await page.evaluate(() => {
-    ride.elapsed += 35;
+    ride.elapsed += 65;
     tick(0.2);
   });
   assert.equal(await page.evaluate(() => ride.game.streaks.length), 0);
@@ -274,7 +304,56 @@ async function verify(browser) {
   await page.mouse.up();
   assert.ok(await page.evaluate(() => !!ride.game.done));
   await tick(8);
-  assert.equal(await page.evaluate(() => ride.game.picture), 2);
+  assert.equal(await page.evaluate(() => StarChart.names[ride.game.picture]), 'Moon');
+  await tap('#star-chart');
+  await page.locator('#drive-stars button').filter({ hasText: 'Lighthouse' }).tap();
+  await key('Space');
+  await tick(0.4);
+  await key('Space');
+  await tap('#star-chart');
+  await page.locator('#drive-stars button').filter({ hasText: 'Kitten' }).tap();
+  await key('Space');
+  await exit();
+  await page.reload();
+  await observe();
+  await start('rain-lens-astra');
+  assert.deepEqual(await page.evaluate(() => [StarChart.names[ride.game.picture], ride.game.count]), [
+    'Kitten',
+    1,
+  ]);
+  await tap('#star-chart');
+  const chart = page.locator('#drive-stars button');
+  const drawings = await chart.allTextContents();
+  assert.equal(new Set(drawings).size, 24);
+  assert.equal(await page.locator('#drive-stars .lit').count(), 2);
+  // Trace every picture using the actual pointer path. Switching between
+  // unfinished pictures must not lose the stars already joined.
+  for (const [i, name] of drawings.entries()) {
+    if (i) await tap('#star-chart');
+    await chart.nth(i).tap();
+    const { count, path } = await page.evaluate(() => {
+      const { game, canvas } = ride;
+      const b = canvas.getBoundingClientRect();
+      const path = CoastDaydream.pictures[game.picture].slice(game.count).map((point) => {
+        const [x, y] = game.position(ride, point);
+        if (x < 0 || y < 0 || x >= b.width || y >= b.height) throw Error('Offscreen star');
+        return [b.x + x, b.y + y];
+      });
+      return { count: game.count, path };
+    });
+    assert.equal(count, name === 'Lighthouse' ? 2 : name === 'Kitten' ? 1 : 0);
+    await page.mouse.move(...path[0]);
+    await page.mouse.down();
+    for (const p of path.slice(1)) await page.mouse.move(...p);
+    await page.mouse.up();
+    await tick(0.2);
+    assert.ok(await page.evaluate(() => !!ride.game.done), name);
+  }
+  await tap('#star-chart');
+  assert.equal(await page.locator('#drive-stars .lit').count(), 24);
+  await tap('#close-drive-page');
+  await tick(8);
+  assert.equal(await page.evaluate(() => ride.game.picture), 0);
   await exit();
   await start('rain-lens');
   assert.ok(
@@ -291,7 +370,7 @@ async function verify(browser) {
     assert.equal(await page.locator('#view-interval').isDisabled(), id === 'rain-lens');
     if (id === 'rain-lens') await page.locator('#stay').uncheck();
     if (id === 'scenery-hop') {
-      assert.equal(await page.locator('#view-interval').inputValue(), '30');
+      assert.equal(await page.locator('#view-interval').inputValue(), '60');
       await page.selectOption('#view-interval', '15');
     }
     assert.equal(await page.locator('#view-interval').inputValue(), '15');
@@ -337,6 +416,8 @@ async function verify(browser) {
       await key('Escape');
     }
     await tick(2.5);
+    assert.ok(await page.evaluate(() => ride.fade?.seconds === 4));
+    await tick(1.6);
     assert.ok(await page.evaluate(() => !ride.fade));
     await exit();
   }
@@ -405,6 +486,7 @@ async function verify(browser) {
   await page.locator('#menu:not([hidden])').waitFor();
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await start('scenery-hop');
+  assert.equal(await page.evaluate(() => ride.interval), 30, 'An explicitly chosen 30 seconds should stick');
   await page.evaluate(() => {
     ride.elapsed = ride.nextChange;
     tick(0.1);
@@ -432,7 +514,9 @@ async function verify(browser) {
   assert.equal(await page.locator('#photo-number').textContent(), '1 / 4');
   await key('Escape');
   assert.deepEqual(errors, []);
-  console.log('Passed all five Daydream games, 26 views, 26 songs and the Long Drive loop.');
+  console.log(
+    'Passed all five Daydream games, 24 constellations, 26 views, 26 songs and the Long Drive loop.',
+  );
 }
 
 (async () => {

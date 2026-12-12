@@ -96,7 +96,7 @@ class RainWindow {
   paintWorld(distance, lights, elapsed) {
     const c = this.background;
     const { w, h } = this;
-    this.backdrop.draw(c, this.route, elapsed, this.route.duration / 2, this.reduced, (view) => {
+    this.backdrop.draw(c, this.route, elapsed, this.route.duration * 0.6, this.reduced, (view) => {
       const photo = document.getElementById(view.tile == null ? 'coast' : 'atlas');
       c.fillStyle = '#42404c';
       c.fillRect(0, 0, w, h);
