@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f5f1e8">
+  <meta name="description" content="The game you played in your head on long car rides. Line up the streetlights. Find your rhythm.">
+  <meta name="conductor-theme" content="none">
+  <meta name="conductor-embed-aspect" content="16:9">
+  <title>Backseat Beat — take the long way home</title>
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="../arcade/routes.css">
+  <script src="../arcade/routes.js" defer></script>
+  <script src="../arcade/music.js" defer></script>
+  <script src="core.js" defer></script>
+  <script src="sound.js" defer></script>
+  <script src="scene.js" defer></script>
+  <script src="../arcade/game.js" defer></script>
+  <script src="game.js" defer></script>
+</head>
+<body>
+  <img id="atlas" src="../arcade/scenery/highway.jpg" alt="" hidden>
+  <main id="app" data-state="home">
+    <header class="masthead">
+      <a class="brand" href="#" id="brand" aria-label="Backseat Beat home"><span class="brand-sun" aria-hidden="true">✳</span> backseat beat</a>
+      <span class="masthead-note">a little game for the long way home</span>
+      <div class="tools">
+        <button id="pause" class="icon-button" aria-label="Pause ride" title="Pause" hidden>Ⅱ</button>
+        <button id="sound" class="icon-button" aria-label="Sound on" aria-pressed="true" title="Toggle sound"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5Z"/><path class="sound-on" d="M15 8c2 2 2 6 0 8m3-11c4 4 4 10 0 14"/><path class="sound-off" d="m15 9 6 6m0-6-6 6"/></svg></button>
+      </div>
+    </header>
+
+    <section id="window" class="window" aria-label="Backseat Beat game" tabindex="0">
+      <canvas id="scene" aria-hidden="true"></canvas>
+      <div class="glass-grain" aria-hidden="true"></div>
+      <div class="window-top"><span class="route-label" id="route-label">ROUTE 01 · GOLDEN HOUR</span><span class="window-note" id="window-note">NOWHERE TO BE. JUST BE HERE.</span></div>
+
+      <section class="home panel" id="home">
+        <span class="eyebrow">FOR THE BACKSEAT DAYDREAMERS</span>
+        <h1>Watch the world.<br><em>Find your beat.</em></h1>
+        <p>Tap to the beat as each lamp meets the sun.<br>Five perfect taps can restore a heart.</p>
+        <div class="home-actions"><button id="start" class="primary">Let’s ride <span aria-hidden="true">↗</span></button><button id="practice" class="text-button">Practice · 14s <span aria-hidden="true">→</span></button></div>
+        <span class="micro-copy">ONE TAP. THREE HEARTS. A LITTLE ESCAPE.</span>
+      </section>
+
+      <div class="demo-caption" id="demo-caption"><span class="demo-line"></span><span>the light meets the sticker.<br><strong>you tap.</strong></span></div>
+
+      <div class="hud" id="hud" hidden>
+        <div class="score-block"><span class="eyebrow">YOUR SCORE</span><strong id="score">000</strong><span id="combo">find your rhythm</span></div>
+        <div class="ride-status"><div id="hearts" aria-label="3 hearts remaining"><span>♥</span><span>♥</span><span>♥</span></div><span id="time-left">60s to sunset</span></div>
+      </div>
+      <div id="feedback" class="feedback" aria-hidden="true"></div>
+      <div class="play-hint" id="play-hint" hidden>Tap when a light reaches the sun sticker</div>
+      <div class="journey" id="journey" hidden><span>DEPARTURE</span><div class="journey-track"><i id="journey-fill"></i></div><span>SUNSET</span></div>
+
+      <section id="paused" class="modal-scrim" hidden>
+        <div class="result-card pause-card"><span class="eyebrow">A MOMENT TO YOURSELF</span><h2>Just coasting.</h2><p>Your ride will be right here.</p><button id="resume" class="primary">Keep going <span aria-hidden="true">→</span></button><button id="leave" class="text-button">Back to the window</button></div>
+      </section>
+
+      <section id="result" class="modal-scrim" hidden>
+        <div class="result-card">
+          <span class="eyebrow" id="result-kicker">A LITTLE FURTHER THIS TIME</span><h2 id="result-title">What a lovely ride.</h2>
+          <div class="result-score" id="final-score">0</div><span class="result-unit">POINTS ALONG THE WAY</span>
+          <div class="result-stats"><div><strong id="final-perfect">0</strong><span>perfect taps</span></div><div><strong id="final-combo">0</strong><span>best streak</span></div><div><strong id="final-best">0</strong><span>personal best</span></div></div>
+          <p id="stamp-message" class="stamp-message"></p>
+          <button id="again" class="primary">One more ride <span aria-hidden="true">↗</span></button><div class="route-actions"><button id="rehearse" class="text-button" hidden>Practice full route</button><button id="next" class="text-button" hidden>Next route</button><button id="back" class="text-button">Routes</button></div>
+        </div>
+      </section>
+      <span class="glass-etch" aria-hidden="true">BB / 01<br>TEMPERED DAYDREAMS</span>
+    </section>
+
+    <footer class="dashboard">
+      <div id="routes" role="group" aria-label="Routes"></div>
+      <span id="on-air" hidden></span>
+      <div class="records"><span><strong id="best">0</strong> best</span><span class="record-divider"></span><span><strong id="stamps">0</strong> stamps</span></div>
+    </footer>
+    <div class="below"><span id="footer-hint">Tap the window <span class="hint-dot">·</span> headphones make it nicer</span><span class="edition">SMALL JOYS, VOL. 01</span></div>
+    <div id="announcer" class="sr-only" aria-live="polite"></div>
+  </main>
+  <noscript>Please enable JavaScript to play Backseat Beat.</noscript>
+</body>
+</html>

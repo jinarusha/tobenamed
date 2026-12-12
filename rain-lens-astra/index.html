@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#20232c">
+  <meta name="description" content="Catch a little light on the way home. A quiet, one-tap game on a rainy car window.">
+  <title>Coast Rush</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="../arcade/routes.css">
+  <script src="../arcade/routes.js" defer></script>
+  <script src="../arcade/music.js" defer></script>
+  <script src="courses.js" defer></script>
+  <script src="audio.js" defer></script>
+  <script src="window.js" defer></script>
+  <script src="../arcade/game.js" defer></script>
+  <script src="game.js" defer></script>
+</head>
+<body>
+  <img id="atlas" src="../arcade/scenery/rain.jpg" alt="" hidden>
+  <main id="game" data-state="home">
+    <canvas id="glass" aria-hidden="true"></canvas>
+    <img id="coast" src="assets/coast.jpg" alt="" hidden>
+    <div class="vignette" aria-hidden="true"></div>
+    <div class="sill" aria-hidden="true"></div>
+    <header>
+      <span class="wordmark">coast rush</span>
+      <div class="ride-hud" id="hud" hidden>
+        <span><strong id="points">0</strong> <span class="secondary">points</span></span>
+        <span class="countdown"><span id="seconds">20</span>s</span>
+      </div>
+      <div class="controls">
+        <button id="pause" class="icon-button" aria-label="Pause" title="Pause" hidden>Ⅱ</button>
+        <button id="sound" class="icon-button" aria-label="Music and rain" aria-pressed="true" title="Music and rain">
+          <span class="sound-bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+        </button>
+      </div>
+    </header>
+    <section class="intro panel" id="home">
+      <h1>coast<br><em>rush.</em></h1>
+      <p>Tap as lights cross the drop.<br>Hold the gold trails for a bonus.</p>
+      <div id="routes"></div>
+      <button class="primary" id="begin">Take a ride</button>
+    </section>
+    <section class="panel pause-panel" id="paused" hidden>
+      <h2>A little<br><em>pause.</em></h2>
+      <button class="primary" id="resume">Keep going</button>
+      <button class="quiet choose-route">Choose route</button>
+    </section>
+    <section class="panel end-panel" id="end" hidden>
+      <h2><span id="rating"></span></h2>
+      <p id="result"></p>
+      <div class="result-details" id="details"></div>
+      <button class="primary" id="again">One more ride</button>
+      <div><button class="quiet choose-route">Routes</button><button class="quiet" id="next">Next ride →</button></div>
+    </section>
+    <div id="trail" hidden>Hold for +200</div>
+    <div class="catch-label" id="feedback" aria-hidden="true"></div>
+    <div class="lens-caption" id="lens-caption">tap when the light meets the drop</div>
+    <footer>
+      <span id="help">Tap anywhere on the window</span>
+      <span class="headphones" id="audio-hint">best with headphones</span>
+      <span id="collected" hidden>0 lights caught</span>
+    </footer>
+    <div class="time-track" aria-hidden="true"><div id="progress"></div></div>
+    <div id="announcement" class="sr-only" role="status"></div>
+  </main>
+  <noscript>Enable JavaScript to play Coast Rush.</noscript>
+</body>
+</html>
